@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-6 py-12">
+
+    <!-- PAGE HEADER -->
+    <div class="mb-8">
+        <p class="text-xs uppercase tracking-[3px] text-[#C09668] font-bold mb-2">My Account</p>
+        <h1 class="text-3xl font-bold text-white">Profile</h1>
+        <p class="text-white/40 text-sm mt-1">Manage your personal information and photo.</p>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="mb-6 space-y-2">
+                {% for category, message in messages %}
+                    <div class="flex items-center gap-3 rounded-2xl border px-5 py-3 text-sm font-medium
+                        {% if category == 'error' %} bg-red-500/10 border-red-500/20 text-red-400
+                        {% else %} bg-[#C09668]/10 border-[#C09668]/20 text-[#C09668] {% endif %}">
+                        <i class="fa-solid {% if category == 'error' %}fa-circle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="grid lg:grid-cols-4 gap-8">
+
+        {% set active = 'profile' %}
+        {% include 'partials/_account_sidebar.html' %}
+
+        <div class="lg:col-span-3">
+
+            <!-- Glassmorphism Profile Card -->
+            <div class="bg-[#0B0806]/60 backdrop-blur-2xl border border-white/5 rounded-[2.5rem] p-8 shadow-2xl">
+
+                <!-- HEADER SECTION -->
+                <div class="text-center pb-10 border-b border-white/5">
+
+                    <!-- AVATAR + upload trigger -->
+                    <form id="photo-form" action="{{ url_for('upload_profile') }}" method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <label for="photo-input" class="relative w-32 h-32 mx-auto mb-6 group block cursor-pointer">
+
+                            {% if user.profile_image %}
+                                <img id="avatar-preview" src="{{ url_for('static', filename=user.profile_image) }}"
+                                     alt="{{ user.fullname }}'s profile photo"
+                                     class="w-32 h-32 rounded-full object-cover border-4 border-[#C09668] shadow-2xl">
+                            {% else %}
+                                <img id="avatar-preview" src="https://ui-avatars.com/api/?name={{ user.fullname }}&background=C09668&color=0B0806&size=256"
+                                     alt="{{ user.fullname }}'s profile photo"
+                                     class="w-32 h-32 rounded-full border-4 border-[#C09668] shadow-2xl">
+                            {% endif %}
+
+                            <!-- hover / focus overlay hinting the photo can be changed -->
+                            <div class="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 flex items-center justify-center transition-opacity duration-300">
+                                <i class="fa-solid fa-camera text-white text-xl"></i>
+                            </div>
+
+                            <!-- upload spinner, shown while the form submits -->
+                            <div id="avatar-spinner" class="hidden absolute inset-0 rounded-full bg-black/60 items-center justify-center">
+                                <i class="fa-solid fa-circle-notch fa-spin text-white text-xl"></i>
+                            </div>
+
+                            <input id="photo-input" type="file" name="profile" accept="image/png, image/jpeg, image/gif, image/webp" class="sr-only">
+                        </label>
+                    </form>
+
+                    <!-- NAME WITH ONLINE STATUS -->
+                    <div class="flex items-center justify-center gap-2">
+                        <h1 class="text-3xl font-bold text-white">{{ user.fullname }}</h1>
+                        <div class="flex items-center gap-1.5 bg-[#1a1714] px-3 py-1 rounded-full border border-white/5">
+                            <span class="relative flex h-2 w-2">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                            </span>
+                            <span class="text-[10px] font-bold text-green-500 uppercase tracking-wider">Online</span>
+                        </div>
+                    </div>
+
+                    <p class="text-[#C09668] font-medium mt-1">@{{ user.username }}</p>
+
+                    <div class="mt-6 flex flex-col items-center gap-2">
+                        <label for="photo-input" class="cursor-pointer bg-white/5 hover:bg-[#C09668]/20 transition-all text-white px-6 py-3 rounded-2xl border border-white/10 text-sm font-semibold">
+                            <i class="fa-solid fa-image mr-2"></i> Choose new photo
+                        </label>
+                        <p class="text-[11px] text-white/30">PNG, JPG, GIF, or WEBP — up to 5MB</p>
+                    </div>
+                </div>
+
+                <!-- FORM SECTION -->
+                <div class="pt-10">
+                    <h2 class="text-xl font-bold text-white mb-6">Personal Information</h2>
+                    <form action="{{ url_for('update_profile') }}" method="POST" class="space-y-6 max-w-xl mx-auto">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="fullname" class="text-xs text-white/40 uppercase font-bold tracking-widest ml-1">Full Name</label>
+                                <div class="relative mt-2">
+                                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-white/30">
+                                        <i class="fa-solid fa-id-card text-sm"></i>
+                                    </span>
+                                    <input id="fullname" type="text" name="fullname" value="{{ user.fullname }}" required
+                                           class="w-full bg-[#1a1714] border border-white/5 rounded-2xl p-4 pl-11 text-white focus:border-[#C09668] outline-none transition-all">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="username" class="text-xs text-white/40 uppercase font-bold tracking-widest ml-1">Username</label>
+                                <div class="relative mt-2">
+                                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-white/30">
+                                        <i class="fa-solid fa-user text-sm"></i>
+                                    </span>
+                                    <input id="username" type="text" name="username" value="{{ user.username }}" required
+                                           class="w-full bg-[#1a1714] border border-white/5 rounded-2xl p-4 pl-11 text-white focus:border-[#C09668] outline-none transition-all">
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-[#C09668] hover:bg-[#A88157] text-[#0B0806] font-bold py-4 rounded-2xl transition-all active:scale-[0.98]">
+                            Save Changes
+                        </button>
+                    </form>
+
+                    <!-- QUICK ACTIONS -->
+                    <div class="mt-10 pt-8 border-t border-white/5">
+                        <p class="text-xs text-white/30 uppercase font-bold tracking-widest mb-3">More</p>
+
+                        <div class="rounded-2xl border border-white/5 overflow-hidden divide-y divide-white/5">
+                            <a href="{{ url_for('orders') }}"
+                               class="group flex items-center gap-4 px-5 py-4 bg-[#1a1714] hover:bg-[#211c18] transition-colors">
+                                <span class="flex items-center justify-center w-10 h-10 rounded-xl bg-[#C09668]/10 text-[#C09668] shrink-0">
+                                    <i class="fa-solid fa-box-open text-sm"></i>
+                                </span>
+                                <span class="flex-1 min-w-0 text-left">
+                                    <span class="block font-semibold text-white text-sm">Orders</span>
+                                    <span class="block text-[11px] text-white/30">Track your order history</span>
+                                </span>
+                                <i class="fa-solid fa-chevron-right text-white/20 text-xs group-hover:text-[#C09668] group-hover:translate-x-0.5 transition-all"></i>
+                            </a>
+
+                            <a href="{{ url_for('settings') }}"
+                               class="group flex items-center gap-4 px-5 py-4 bg-[#1a1714] hover:bg-[#211c18] transition-colors">
+                                <span class="flex items-center justify-center w-10 h-10 rounded-xl bg-[#C09668]/10 text-[#C09668] shrink-0">
+                                    <i class="fa-solid fa-gear text-sm"></i>
+                                </span>
+                                <span class="flex-1 min-w-0 text-left">
+                                    <span class="block font-semibold text-white text-sm">Settings</span>
+                                    <span class="block text-[11px] text-white/30">Update your password</span>
+                                </span>
+                                <i class="fa-solid fa-chevron-right text-white/20 text-xs group-hover:text-[#C09668] group-hover:translate-x-0.5 transition-all"></i>
+                            </a>
+                        </div>
+
+                        <a href="{{ url_for('logout') }}"
+                           class="group flex items-center justify-center gap-2 mt-4 px-5 py-3 rounded-2xl text-red-400/70 hover:text-red-400 hover:bg-red-500/5 transition-colors text-sm font-semibold">
+                            <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                            Log out of your account
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    (function () {
+        const input = document.getElementById('photo-input');
+        const preview = document.getElementById('avatar-preview');
+        const spinner = document.getElementById('avatar-spinner');
+        const form = document.getElementById('photo-form');
+        const MAX_BYTES = 5 * 1024 * 1024;
+
+        input.addEventListener('change', function () {
+            const file = input.files[0];
+            if (!file) return;
+
+            if (file.size > MAX_BYTES) {
+                alert('That image is larger than 5MB. Please choose a smaller file.');
+                input.value = '';
+                return;
+            }
+
+            // instant local preview before the upload completes
+            preview.src = URL.createObjectURL(file);
+
+            spinner.classList.remove('hidden');
+            spinner.classList.add('flex');
+            form.submit();
+        });
+    })();
+</script>
+{% endblock %}

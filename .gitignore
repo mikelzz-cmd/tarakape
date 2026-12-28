@@ -1,0 +1,10 @@
+.env
+*.bak
+*.csv
+*.zip
+*.sql
+add_info.py
+apply_changes.py
+setup_faqs.py
+Procfile
+__pycache__/

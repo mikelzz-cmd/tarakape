@@ -1,0 +1,668 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@500;600;700&display=swap');
+
+  .tk-page {
+    --espresso: #170F0A;
+    --espresso-light: #2A1B12;
+    --espresso-border: rgba(246, 238, 223, 0.09);
+    --cream: #F6EEDF;
+    --cream-card: #FFFBF3;
+    --ink: #2A1B12;
+    --ink-soft: rgba(42, 27, 18, 0.62);
+    --copper: #C97B3D;
+    --copper-dark: #A6602A;
+    --gold: #E7B65B;
+    --sage: #6F7D52;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  .tk-page .tk-display {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+  }
+
+  .tk-page .tk-script {
+    font-family: 'Caveat', cursive;
+  }
+
+  .tk-page .tk-tag {
+    font-family: 'Caveat', cursive;
+    font-weight: 600;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--gold);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transform: rotate(-2deg);
+  }
+  .tk-page .tk-tag::before {
+    content: "";
+    width: 26px;
+    height: 1px;
+    background: var(--copper);
+    display: inline-block;
+  }
+  .tk-page .tk-tag.on-cream { color: var(--copper-dark); }
+
+  .tk-page .tk-ring {
+    position: absolute;
+    border-radius: 9999px;
+    border: 6px solid var(--copper);
+    opacity: 0.06;
+    pointer-events: none;
+  }
+
+  .tk-page .tk-paper {
+    background: var(--cream);
+    color: var(--ink);
+    border-radius: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tk-page .tk-divider {
+    height: 2px;
+    width: 100%;
+    background: linear-gradient(90deg, transparent, var(--copper) 50%, transparent);
+    opacity: 0.35;
+  }
+
+  .tk-page input::placeholder,
+  .tk-page textarea::placeholder {
+    color: rgba(246, 238, 223, 0.35);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tk-page .tk-rise {
+      animation: tk-rise 0.7s ease-out both;
+    }
+    @keyframes tk-rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  }
+</style>
+
+<div class="tk-page" style="background:var(--espresso);">
+<div class="max-w-7xl mx-auto px-6">
+
+    <!-- ================= HERO ================= -->
+    <section id="home" class="relative grid grid-cols-1 lg:grid-cols-2 gap-16 items-center py-24 overflow-hidden">
+
+        <div class="tk-ring" style="width:340px;height:340px;top:-60px;left:-120px;"></div>
+
+        <div class="relative tk-rise">
+
+            <span class="tk-tag mb-6">
+                Freshly brewed, everyday
+            </span>
+
+            <h1 class="tk-display text-6xl lg:text-7xl font-bold leading-[1.05] text-[var(--cream)] mt-4">
+                Tara,
+                <span class="block italic text-[var(--copper)]">Kape Tayo!</span>
+            </h1>
+
+            <p class="text-[var(--cream)]/60 text-lg leading-8 mt-7 max-w-xl">
+                Handcrafted coffee from premium, carefully selected beans, poured
+                alongside pastries baked fresh each morning. Every sip is brewed
+                with care, only here at
+                <span class="text-[var(--copper)] font-semibold">Tara Kape.</span>
+            </p>
+
+            <div class="flex flex-wrap gap-5 mt-10">
+
+                <a href="#menu"
+                    class="bg-[var(--copper)] hover:bg-[var(--copper-dark)] text-[#1A1006] font-bold px-8 py-4 rounded-xl transition duration-300">
+                    See the Menu
+                </a>
+
+                <a href="{{ url_for('chatbot') }}"
+                    class="border border-[var(--copper)]/60 text-[var(--copper)] hover:bg-[var(--copper)] hover:text-[#1A1006] font-semibold px-8 py-4 rounded-xl transition duration-300">
+                    <i class="fa-solid fa-robot mr-2"></i>
+                    Ask CoffeeBot
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="relative tk-rise" style="animation-delay:0.1s;">
+
+            <img
+                src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=900"
+                class="rounded-3xl shadow-2xl w-full h-[600px] object-cover">
+
+            <div class="absolute bottom-6 left-6 bg-[var(--espresso)]/90 backdrop-blur-lg border border-[var(--espresso-border)] rounded-2xl p-6">
+
+                <div class="tk-display text-3xl font-bold text-[var(--copper)]">
+                    ★ 4.9
+                </div>
+
+                <p class="text-[var(--cream)]/70 text-sm mt-2">
+                    Rated by over <b>5,000+</b> coffee lovers.
+                </p>
+
+            </div>
+
+            <div class="absolute -top-5 -right-5 bg-[var(--gold)] text-[#1A1006] rounded-full w-20 h-20 flex items-center justify-center tk-script text-lg font-semibold rotate-6 shadow-xl">
+                fave!
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ================= WHY CHOOSE US ================= -->
+
+    <section class="py-20">
+
+        <div class="text-center mb-16">
+            <span class="tk-tag justify-center">Why choose us</span>
+            <h2 class="tk-display text-5xl font-bold text-[var(--cream)] mt-4">
+                More Than Just Coffee
+            </h2>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+
+            <div class="bg-[var(--espresso-light)] rounded-3xl p-8 border border-[var(--espresso-border)] text-center hover:border-[var(--copper)] hover:-translate-y-1 transition duration-300">
+                <div class="w-20 h-20 rounded-full bg-[var(--copper)]/15 flex items-center justify-center mx-auto mb-6">
+                    <i class="fa-solid fa-mug-hot text-3xl text-[var(--copper)]"></i>
+                </div>
+                <h3 class="tk-display text-white text-2xl font-bold mb-4">Premium Coffee</h3>
+                <p class="text-[var(--cream)]/55 leading-7">
+                    Freshly brewed coffee made from carefully selected premium beans.
+                </p>
+            </div>
+
+            <div class="bg-[var(--espresso-light)] rounded-3xl p-8 border border-[var(--espresso-border)] text-center hover:border-[var(--copper)] hover:-translate-y-1 transition duration-300">
+                <div class="w-20 h-20 rounded-full bg-[var(--copper)]/15 flex items-center justify-center mx-auto mb-6">
+                    <i class="fa-solid fa-cookie-bite text-3xl text-[var(--copper)]"></i>
+                </div>
+                <h3 class="tk-display text-white text-2xl font-bold mb-4">Fresh Desserts</h3>
+                <p class="text-[var(--cream)]/55 leading-7">
+                    Delicious cakes and pastries that perfectly match every coffee.
+                </p>
+            </div>
+
+            <div class="bg-[var(--espresso-light)] rounded-3xl p-8 border border-[var(--espresso-border)] text-center hover:border-[var(--copper)] hover:-translate-y-1 transition duration-300">
+                <div class="w-20 h-20 rounded-full bg-[var(--copper)]/15 flex items-center justify-center mx-auto mb-6">
+                    <i class="fa-solid fa-heart text-3xl text-[var(--copper)]"></i>
+                </div>
+                <h3 class="tk-display text-white text-2xl font-bold mb-4">Cozy Place</h3>
+                <p class="text-[var(--cream)]/55 leading-7">
+                    Relax, unwind, and enjoy every moment with family and friends.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ================= ABOUT ================= -->
+
+    <section id="about" class="py-20">
+
+        <div class="tk-paper p-8 lg:p-14">
+
+            <div class="tk-ring" style="width:260px;height:260px;bottom:-90px;right:-70px;"></div>
+
+            <div class="relative grid lg:grid-cols-2 gap-14 items-center">
+
+                <div>
+                    <img
+                        src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=900"
+                        class="rounded-3xl shadow-xl w-full h-[500px] object-cover">
+                </div>
+
+                <div class="relative">
+
+                    <span class="tk-tag on-cream">About Tara Kape</span>
+
+                    <h2 class="tk-display text-5xl font-bold text-[var(--ink)] mt-5 mb-6">
+                        Where Every Cup
+                        Brings Comfort.
+                    </h2>
+
+                    <p class="text-[var(--ink-soft)] leading-8 mb-8">
+                        Tara Kape is dedicated to delivering quality handcrafted coffee,
+                        premium beverages, and freshly baked pastries. We believe every
+                        cup creates memorable moments with family, friends, and loved ones.
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-5">
+
+                        <div class="bg-[var(--cream-card)] p-6 rounded-2xl border border-[var(--ink)]/10">
+                            <h3 class="tk-display text-[var(--copper-dark)] text-3xl font-bold">5000+</h3>
+                            <p class="text-[var(--ink-soft)] mt-2">Happy Customers</p>
+                        </div>
+
+                        <div class="bg-[var(--cream-card)] p-6 rounded-2xl border border-[var(--ink)]/10">
+                            <h3 class="tk-display text-[var(--copper-dark)] text-3xl font-bold">20+</h3>
+                            <p class="text-[var(--ink-soft)] mt-2">Coffee Variants</p>
+                        </div>
+
+                        <div class="bg-[var(--cream-card)] p-6 rounded-2xl border border-[var(--ink)]/10">
+                            <h3 class="tk-display text-[var(--copper-dark)] text-3xl font-bold">4.9★</h3>
+                            <p class="text-[var(--ink-soft)] mt-2">Customer Rating</p>
+                        </div>
+
+                        <div class="bg-[var(--cream-card)] p-6 rounded-2xl border border-[var(--ink)]/10">
+                            <h3 class="tk-display text-[var(--copper-dark)] text-3xl font-bold">100%</h3>
+                            <p class="text-[var(--ink-soft)] mt-2">Fresh Ingredients</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ================= MENU ================= -->
+
+    <section id="menu" class="py-20">
+
+        <div class="text-center mb-12">
+            <span class="tk-tag justify-center">Our menu</span>
+            <h2 class="tk-display text-5xl font-bold text-[var(--cream)] mt-4">
+                Our Popular Coffee
+            </h2>
+        </div>
+
+        <!-- SEARCH + CATEGORY FILTER (added) -->
+        <div class="max-w-3xl mx-auto mb-10 flex flex-col sm:flex-row gap-3">
+
+            <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-[var(--cream)]/30 text-sm"></i>
+                <input type="text" id="tkMenuSearch" placeholder="Maghanap ng kape, dessert..."
+                    class="w-full bg-[var(--espresso-light)] border border-[var(--espresso-border)] focus:border-[var(--copper)] outline-none rounded-2xl pl-11 pr-4 py-3.5 text-white text-sm transition">
+            </div>
+
+            <div class="flex gap-2 overflow-x-auto">
+                <button type="button" data-category="all"
+                    class="tk-filter-btn shrink-0 px-5 py-3.5 rounded-2xl text-sm font-semibold border transition bg-[var(--copper)] text-[#1A1006] border-[var(--copper)]">
+                    All
+                </button>
+                {% for cat in products|map(attribute='category')|unique|list %}
+                <button type="button" data-category="{{ cat }}"
+                    class="tk-filter-btn shrink-0 px-5 py-3.5 rounded-2xl text-sm font-semibold border transition bg-[var(--espresso-light)] text-[var(--cream)]/60 border-[var(--espresso-border)]">
+                    {{ cat }}
+                </button>
+                {% endfor %}
+            </div>
+
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+            {% for product in products %}
+
+            <div class="tk-product-card bg-[var(--espresso-light)] rounded-2xl p-4 border border-[var(--espresso-border)] hover:border-[var(--copper)] transition duration-300 hover:-translate-y-2"
+                 data-name="{{ product.product_name }}" data-category="{{ product.category }}">
+
+                <img src="{{ image_url(product.image) }}"
+                    class="w-full h-48 object-cover rounded-xl mb-4">
+
+                <h3 class="tk-display text-xl font-bold text-white">
+                    {{ product.product_name }}
+                </h3>
+
+                <p class="text-sm text-[var(--cream)]/45 mt-2 h-12">
+                    {{ product.description }}
+                </p>
+
+                <div class="flex justify-between items-center mt-5">
+
+                    <span class="text-[var(--gold)] text-xl font-bold tk-display">
+                        ₱{{ "%.2f"|format(product.price) }}
+                    </span>
+
+                    {% if session.get('is_admin') %}
+                    <a href="{{ url_for('admin_edit_product', product_id=product.id) }}"
+                        class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg font-semibold transition">
+                        <i class="fa-solid fa-pen"></i> Edit
+                    </a>
+                    {% elif product.stock is defined and product.stock <= 0 %}
+                    <span class="px-4 py-2 rounded-lg font-semibold bg-red-500/10 text-red-400 text-sm border border-red-500/20">
+                        Sold out
+                    </span>
+                    {% else %}
+                    {% if product.stock is defined and product.stock <= 5 %}
+                    <span class="text-xs text-amber-400 font-semibold mr-2">Only {{ product.stock }} left</span>
+                    {% endif %}
+                    {% if product.category == 'Cold Coffee' %}
+                    <!-- (fixed) data-attributes instead of inline onclick — avoids
+                         quote collision between the HTML attribute and |tojson output -->
+                    <button type="button"
+                        data-product-id="{{ product.id }}"
+                        data-product-name="{{ product.product_name }}"
+                        class="tk-add-cold-btn bg-[var(--copper)] hover:bg-[var(--copper-dark)] text-[#1A1006] px-4 py-2 rounded-lg font-semibold transition">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        Add
+                    </button>
+                    {% else %}
+                    <a href="{{ url_for('add_to_cart', product_id=product.id) }}"
+                        class="bg-[var(--copper)] hover:bg-[var(--copper-dark)] text-[#1A1006] px-4 py-2 rounded-lg font-semibold transition">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        Add
+                    </a>
+                    {% endif %}
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- EMPTY STATE for search/filter with no matches -->
+        <div id="tkMenuEmpty" class="hidden text-center py-20">
+            <div class="w-16 h-16 bg-[var(--espresso-light)] rounded-full flex items-center justify-center mx-auto mb-5">
+                <i class="fa-solid fa-mug-saucer text-2xl text-[var(--cream)]/20"></i>
+            </div>
+            <h3 class="tk-display text-xl font-bold text-[var(--cream)] mb-1">Walang nahanap</h3>
+            <p class="text-[var(--cream)]/40 text-sm">Subukan mo ang ibang keyword o category.</p>
+        </div>
+
+    </section>
+
+    <!-- ================= REVIEWS ================= -->
+
+    <section class="py-20">
+
+        <div class="tk-paper p-8 lg:p-14">
+
+            <div class="text-center mb-12 relative">
+                <span class="tk-tag on-cream justify-center">Testimonials</span>
+                <h2 class="tk-display text-5xl font-bold text-[var(--ink)] mt-4">
+                    What Our Customers Say
+                </h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 relative">
+
+                <div class="bg-[var(--cream-card)] p-8 rounded-3xl border border-[var(--ink)]/10">
+                    <div class="text-[var(--gold)] mb-4 tracking-widest">★★★★★</div>
+                    <p class="text-[var(--ink-soft)] italic">
+                        "The coffee tastes amazing and the atmosphere is very relaxing."
+                    </p>
+                    <h4 class="tk-display text-[var(--ink)] font-bold mt-5">— John D.</h4>
+                </div>
+
+                <div class="bg-[var(--cream-card)] p-8 rounded-3xl border border-[var(--ink)]/10">
+                    <div class="text-[var(--gold)] mb-4 tracking-widest">★★★★★</div>
+                    <p class="text-[var(--ink-soft)] italic">
+                        "CoffeeBot recommended the perfect drink for me!"
+                    </p>
+                    <h4 class="tk-display text-[var(--ink)] font-bold mt-5">— Maria S.</h4>
+                </div>
+
+                <div class="bg-[var(--cream-card)] p-8 rounded-3xl border border-[var(--ink)]/10">
+                    <div class="text-[var(--gold)] mb-4 tracking-widest">★★★★★</div>
+                    <p class="text-[var(--ink-soft)] italic">
+                        "Best coffee shop I've visited. Highly recommended!"
+                    </p>
+                    <h4 class="tk-display text-[var(--ink)] font-bold mt-5">— Kevin T.</h4>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ================= CONTACT ================= -->
+
+    <section id="contact" class="py-20">
+
+        <div class="text-center mb-12">
+            <span class="tk-tag justify-center">Contact us</span>
+            <h2 class="tk-display text-5xl font-bold text-[var(--cream)] mt-4">
+                We'd Love To Hear From You
+            </h2>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-10">
+
+            <div class="bg-[var(--espresso-light)] rounded-3xl p-10 border border-[var(--espresso-border)]">
+
+                <h3 class="tk-display text-white text-3xl font-bold mb-8">
+                    Visit Tara Kape
+                </h3>
+
+                <div class="space-y-6 text-[var(--cream)]/70">
+
+                    <p>
+                        <i class="fa-solid fa-location-dot text-[var(--copper)] mr-3"></i>
+                        San Jose Del Monte, Bulacan
+                    </p>
+
+                    <p>
+                        <i class="fa-solid fa-phone text-[var(--copper)] mr-3"></i>
+                        +63 912 345 6789
+                    </p>
+
+                    <p>
+                        <i class="fa-solid fa-envelope text-[var(--copper)] mr-3"></i>
+                        tarakape@gmail.com
+                    </p>
+
+                    <p>
+                        <i class="fa-solid fa-clock text-[var(--copper)] mr-3"></i>
+                        Monday - Sunday
+                        <br>
+                        8:00 AM - 10:00 PM
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="bg-[var(--espresso-light)] rounded-3xl p-10 border border-[var(--espresso-border)]">
+
+                <form>
+
+                    <input
+                        type="text"
+                        placeholder="Your Name"
+                        class="w-full mb-5 bg-[var(--espresso)] border border-[var(--espresso-border)] focus:border-[var(--copper)] outline-none rounded-xl px-5 py-4 text-white transition">
+
+                    <input
+                        type="email"
+                        placeholder="Email Address"
+                        class="w-full mb-5 bg-[var(--espresso)] border border-[var(--espresso-border)] focus:border-[var(--copper)] outline-none rounded-xl px-5 py-4 text-white transition">
+
+                    <textarea
+                        rows="6"
+                        placeholder="Write your message..."
+                        class="w-full mb-5 bg-[var(--espresso)] border border-[var(--espresso-border)] focus:border-[var(--copper)] outline-none rounded-xl px-5 py-4 text-white transition"></textarea>
+
+                    <button
+                        class="w-full bg-[var(--copper)] hover:bg-[var(--copper-dark)] text-[#1A1006] font-bold py-4 rounded-xl transition">
+                        Send Message
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+</div>
+
+<!-- ================= ICE LEVEL MODAL (added) ================= -->
+<div id="tkIceModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center px-4">
+    <div id="tkIceModalBackdrop" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+
+    <div class="relative bg-[#1A1714] border border-white/10 rounded-3xl p-6 w-full max-w-sm shadow-2xl">
+
+        <div class="flex items-center justify-between mb-1">
+            <p class="text-[10px] uppercase tracking-[3px] text-[#C09668] font-bold">Customize</p>
+            <button type="button" onclick="tkCloseIceModal()" class="text-white/30 hover:text-white transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <h3 id="tkIceModalTitle" class="text-xl font-bold text-white mb-5">Product name</h3>
+
+        <p class="text-[10px] uppercase tracking-widest text-white/30 font-bold mb-3">Ice Level</p>
+
+        <div class="space-y-2 mb-6">
+            <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-white/10 cursor-pointer has-[:checked]:border-[#C09668] has-[:checked]:bg-[#C09668]/10 transition">
+                <input type="radio" name="tkIceLevel" value="Regular Ice" checked class="accent-[#C09668]">
+                <span class="text-white text-sm font-medium">Regular Ice</span>
+            </label>
+            <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-white/10 cursor-pointer has-[:checked]:border-[#C09668] has-[:checked]:bg-[#C09668]/10 transition">
+                <input type="radio" name="tkIceLevel" value="Less Ice" class="accent-[#C09668]">
+                <span class="text-white text-sm font-medium">Less Ice</span>
+            </label>
+            <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-white/10 cursor-pointer has-[:checked]:border-[#C09668] has-[:checked]:bg-[#C09668]/10 transition">
+                <input type="radio" name="tkIceLevel" value="No Ice" class="accent-[#C09668]">
+                <span class="text-white text-sm font-medium">No Ice</span>
+            </label>
+        </div>
+
+        <button type="button" id="tkIceModalConfirm" onclick="tkConfirmAddToCart()"
+            class="w-full bg-[#C09668] hover:bg-[#A88157] text-[#0B0806] font-bold py-3.5 rounded-2xl transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+            <span id="tkIceModalConfirmText">Add to Cart</span>
+        </button>
+
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // MENU SEARCH + CATEGORY FILTER
+    // ==========================================
+    (function () {
+        const searchInput = document.getElementById('tkMenuSearch');
+        const filterButtons = document.querySelectorAll('.tk-filter-btn');
+        const cards = document.querySelectorAll('.tk-product-card');
+        const emptyState = document.getElementById('tkMenuEmpty');
+        let activeCategory = 'all';
+
+        function setActiveButton(activeBtn) {
+            filterButtons.forEach(function (btn) {
+                const isActive = btn === activeBtn;
+                btn.classList.toggle('bg-[var(--copper)]', isActive);
+                btn.classList.toggle('text-[#1A1006]', isActive);
+                btn.classList.toggle('border-[var(--copper)]', isActive);
+                btn.classList.toggle('bg-[var(--espresso-light)]', !isActive);
+                btn.classList.toggle('text-[var(--cream)]/60', !isActive);
+                btn.classList.toggle('border-[var(--espresso-border)]', !isActive);
+            });
+        }
+
+        function applyFilters() {
+            const query = searchInput.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            cards.forEach(function (card) {
+                const name = card.dataset.name.toLowerCase();
+                const category = card.dataset.category;
+                const matchesSearch = name.includes(query);
+                const matchesCategory = activeCategory === 'all' || category === activeCategory;
+                const visible = matchesSearch && matchesCategory;
+                card.style.display = visible ? '' : 'none';
+                if (visible) visibleCount++;
+            });
+
+            emptyState.classList.toggle('hidden', visibleCount !== 0);
+        }
+
+        searchInput.addEventListener('input', applyFilters);
+
+        filterButtons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                activeCategory = btn.dataset.category;
+                setActiveButton(btn);
+                applyFilters();
+            });
+        });
+    })();
+
+    // ==========================================
+    // COLD COFFEE "ADD" BUTTONS  (fixed)
+    // uses data-attributes + addEventListener instead of inline onclick,
+    // so product names with quotes/apostrophes never break the button
+    // ==========================================
+    document.querySelectorAll('.tk-add-cold-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const id = btn.dataset.productId;
+            const name = btn.dataset.productName;
+            tkOpenIceModal(id, name);
+        });
+    });
+
+    // ==========================================
+    // ICE LEVEL MODAL + ADD TO CART  (added)
+    // ==========================================
+    let tkPendingProductId = null;
+
+    function tkOpenIceModal(productId, productName) {
+        tkPendingProductId = productId;
+        document.getElementById('tkIceModalTitle').textContent = productName;
+        document.querySelector('input[name="tkIceLevel"][value="Regular Ice"]').checked = true;
+        document.getElementById('tkIceModal').classList.remove('hidden');
+    }
+
+    function tkCloseIceModal() {
+        document.getElementById('tkIceModal').classList.add('hidden');
+        tkPendingProductId = null;
+    }
+
+    document.getElementById('tkIceModalBackdrop').addEventListener('click', tkCloseIceModal);
+
+    async function tkConfirmAddToCart() {
+        if (!tkPendingProductId) return;
+
+        const selected = document.querySelector('input[name="tkIceLevel"]:checked');
+        const iceLevel = selected ? selected.value : 'Regular Ice';
+
+        const confirmBtn = document.getElementById('tkIceModalConfirm');
+        const confirmText = document.getElementById('tkIceModalConfirmText');
+        confirmBtn.disabled = true;
+        confirmText.textContent = 'Adding...';
+
+        try {
+            const formData = new FormData();
+            formData.append('ice_level', iceLevel);
+
+            const res = await fetch(`/add_to_cart/${tkPendingProductId}`, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: formData
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                if (window.tkShowToast) window.tkShowToast(data.message, 'success');
+                if (window.tkUpdateCartBadge) window.tkUpdateCartBadge(data.cart_count);
+            } else {
+                if (window.tkShowToast) window.tkShowToast(data.message || 'Something went wrong.', 'error');
+            }
+        } catch (err) {
+            if (window.tkShowToast) window.tkShowToast('Network error. Please try again.', 'error');
+        } finally {
+            confirmBtn.disabled = false;
+            confirmText.textContent = 'Add to Cart';
+            tkCloseIceModal();
+        }
+    }
+</script>
+
+{% endblock %}

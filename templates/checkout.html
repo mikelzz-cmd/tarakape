@@ -1,0 +1,352 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    select:-webkit-autofill,
+    select:-webkit-autofill:hover,
+    select:-webkit-autofill:focus {
+        -webkit-text-fill-color: #ffffff;
+        -webkit-box-shadow: 0 0 0px 1000px #0B0806 inset;
+        box-shadow: 0 0 0px 1000px #0B0806 inset;
+        transition: background-color 9999s ease-in-out 0s;
+        caret-color: #ffffff;
+    }
+</style>
+
+<div class="max-w-2xl mx-auto px-6 py-12">
+
+    <a href="{{ url_for('cart') }}" class="inline-flex items-center gap-2 text-white/40 hover:text-[#C09668] text-sm font-semibold transition mb-6">
+        <i class="fa-solid fa-arrow-left text-xs"></i>
+        Back to Cart
+    </a>
+
+    <div class="flex items-center justify-center gap-3 mb-10">
+        <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-full bg-[#C09668] text-[#0B0806] text-xs font-bold flex items-center justify-center">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <span class="text-xs font-semibold text-white/50">Cart</span>
+        </div>
+        <div class="w-8 h-px bg-[#C09668]"></div>
+        <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-full bg-[#C09668] text-[#0B0806] text-xs font-bold flex items-center justify-center">2</div>
+            <span class="text-xs font-semibold text-white">Checkout</span>
+        </div>
+        <div class="w-8 h-px bg-white/10"></div>
+        <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-full bg-white/5 text-white/30 text-xs font-bold flex items-center justify-center">3</div>
+            <span class="text-xs font-semibold text-white/30">Confirm</span>
+        </div>
+    </div>
+
+    <div class="text-center mb-10">
+        <h1 class="text-4xl font-extrabold text-white mb-2">Checkout</h1>
+        <p class="text-white/40">Review your order and confirm your details.</p>
+    </div>
+
+    <!-- ORDER SUMMARY -->
+    <div class="bg-[#1A1714]/60 backdrop-blur-xl border border-white/10 rounded-[2.5rem] p-8 mb-8 shadow-2xl">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xs font-bold text-[#C09668] uppercase tracking-widest">Order Summary</h2>
+            <a href="{{ url_for('cart') }}" class="text-xs font-semibold text-white/30 hover:text-white transition">Edit</a>
+        </div>
+
+        <div class="space-y-4">
+            {% for item in cart %}
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl overflow-hidden bg-white/5 border border-white/5 shrink-0">
+                    <img src="{{ image_url(item.image) }}" class="w-full h-full object-cover">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="font-medium text-white truncate">
+                        {{ item.name }}
+                        {% if item.ice_level %}
+                        <span class="text-[#C09668] text-xs font-semibold">({{ item.ice_level }})</span>
+                        {% endif %}
+                    </p>
+                    <p class="text-white/40 text-xs">Qty: {{ item.quantity }} · ₱{{ "%.2f"|format(item.price) }} each</p>
+                </div>
+                <span class="font-mono text-white">₱{{ "%.2f"|format(item.price * item.quantity) }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <hr class="my-6 border-white/5">
+
+        <div class="flex justify-between items-center">
+            <span class="text-lg text-white/60">Total Amount</span>
+            <span class="text-3xl font-bold text-[#C09668]">₱{{ "%.2f"|format(total) }}</span>
+        </div>
+    </div>
+
+    <!-- FORM -->
+    <form id="tkCheckoutForm" action="{{ url_for('place_order') }}" method="POST" class="bg-[#1A1714]/40 backdrop-blur-lg border border-white/5 rounded-[2.5rem] p-8">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <h2 class="text-lg font-bold text-white mb-6">Delivery Details</h2>
+
+        <div class="space-y-5">
+            <div>
+                <label class="text-[10px] uppercase font-bold text-white/30 ml-2 tracking-widest">Full Name</label>
+                <div class="relative mt-1">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-white/25">
+                        <i class="fa-solid fa-user text-sm"></i>
+                    </span>
+                    <input type="text" name="fullname" value="{{ session.get('fullname') }}" required
+                        class="w-full bg-[#0B0806] border border-white/10 rounded-2xl p-4 pl-11 text-white focus:border-[#C09668] outline-none transition-all">
+                </div>
+            </div>
+
+            <div>
+                <label class="text-[10px] uppercase font-bold text-white/30 ml-2 tracking-widest mb-2 block">Order Type</label>
+                <div class="grid grid-cols-3 gap-3">
+
+                    <label class="cursor-pointer">
+                        <input type="radio" name="order_type" value="Dine In" class="peer hidden" onchange="tkToggleAddress()">
+                        <div class="flex flex-col items-center gap-2 p-4 rounded-2xl border border-white/10 bg-[#0B0806] text-white/50 peer-checked:border-[#C09668] peer-checked:text-[#C09668] peer-checked:bg-[#C09668]/10 transition-all">
+                            <i class="fa-solid fa-utensils text-lg"></i>
+                            <span class="text-xs font-semibold">Dine In</span>
+                        </div>
+                    </label>
+
+                    <label class="cursor-pointer">
+                        <input type="radio" name="order_type" value="Take Out" class="peer hidden" onchange="tkToggleAddress()">
+                        <div class="flex flex-col items-center gap-2 p-4 rounded-2xl border border-white/10 bg-[#0B0806] text-white/50 peer-checked:border-[#C09668] peer-checked:text-[#C09668] peer-checked:bg-[#C09668]/10 transition-all">
+                            <i class="fa-solid fa-bag-shopping text-lg"></i>
+                            <span class="text-xs font-semibold">Take Out</span>
+                        </div>
+                    </label>
+
+                    <label class="cursor-pointer">
+                        <input type="radio" name="order_type" value="Delivery" checked class="peer hidden" onchange="tkToggleAddress()">
+                        <div class="flex flex-col items-center gap-2 p-4 rounded-2xl border border-white/10 bg-[#0B0806] text-white/50 peer-checked:border-[#C09668] peer-checked:text-[#C09668] peer-checked:bg-[#C09668]/10 transition-all">
+                            <i class="fa-solid fa-motorcycle text-lg"></i>
+                            <span class="text-xs font-semibold">Delivery</span>
+                        </div>
+                    </label>
+
+                </div>
+            </div>
+
+            <div>
+                <label class="text-[10px] uppercase font-bold text-white/30 ml-2 tracking-widest">Contact Number</label>
+                <div class="relative mt-1">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-white/25">
+                        <i class="fa-solid fa-phone text-sm"></i>
+                    </span>
+                    <input type="tel" inputmode="numeric" name="contact" placeholder="09XX-XXX-XXXX" required
+                        class="w-full bg-[#0B0806] border border-white/10 rounded-2xl p-4 pl-11 text-white focus:border-[#C09668] outline-none transition-all">
+                </div>
+            </div>
+
+            <div id="addressField" class="transition-all duration-300">
+                <label class="text-[10px] uppercase font-bold text-white/30 ml-2 tracking-widest">Address</label>
+                <div class="relative mt-1">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-white/25">
+                        <i class="fa-solid fa-location-dot text-sm"></i>
+                    </span>
+                    <input type="text" id="addressInput" name="address" placeholder="Unit, Street, City" required
+                        class="w-full bg-[#0B0806] border border-white/10 rounded-2xl p-4 pl-11 text-white focus:border-[#C09668] outline-none transition-all">
+                </div>
+
+                <!-- MAP PIN -->
+                <div class="mt-4">
+                    <div class="flex items-center justify-between mb-2 ml-2">
+                        <label class="text-[10px] uppercase font-bold text-white/30 tracking-widest">Pin your location</label>
+                        <button type="button" id="tkLocateBtn" class="text-xs font-semibold text-[#C09668] hover:underline">
+                            <i class="fa-solid fa-crosshairs mr-1"></i>Use my current location
+                        </button>
+                    </div>
+                    <div class="flex gap-2 mb-2">
+                        <input type="text" id="tkMapSearch" placeholder="Search a place or street..."
+                            class="flex-1 bg-[#0B0806] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:border-[#C09668] outline-none">
+                        <button type="button" id="tkMapSearchBtn" class="px-4 rounded-xl bg-white/5 hover:bg-white/10 text-white/70 text-sm font-semibold">Search</button>
+                    </div>
+                    <div id="tkMap" class="w-full h-64 rounded-2xl overflow-hidden border border-white/10 z-0"></div>
+                    <p id="tkMapHint" class="text-xs text-white/40 mt-2 ml-2">Tap the map or drag the pin to set where we deliver.</p>
+                    <input type="hidden" name="delivery_lat" id="tkLat">
+                    <input type="hidden" name="delivery_lng" id="tkLng">
+                </div>
+            </div>
+
+            <div>
+                <label class="text-[10px] uppercase font-bold text-white/30 ml-2 tracking-widest mb-2 block">Payment Method</label>
+                <div class="grid grid-cols-3 gap-3">
+
+                    <label class="cursor-pointer">
+                        <input type="radio" name="payment_method" value="Cash" checked class="peer hidden">
+                        <div class="flex flex-col items-center gap-2 p-4 rounded-2xl border border-white/10 bg-[#0B0806] text-white/50 peer-checked:border-[#C09668] peer-checked:text-[#C09668] peer-checked:bg-[#C09668]/10 transition-all">
+                            <i class="fa-solid fa-money-bill-wave text-lg"></i>
+                            <span class="text-xs font-semibold">Cash</span>
+                        </div>
+                    </label>
+
+                    <label class="cursor-pointer">
+                        <input type="radio" name="payment_method" value="GCash" class="peer hidden">
+                        <div class="flex flex-col items-center gap-2 p-4 rounded-2xl border border-white/10 bg-[#0B0806] text-white/50 peer-checked:border-[#C09668] peer-checked:text-[#C09668] peer-checked:bg-[#C09668]/10 transition-all">
+                            <i class="fa-solid fa-mobile-screen-button text-lg"></i>
+                            <span class="text-xs font-semibold">GCash</span>
+                        </div>
+                    </label>
+
+                    <label class="cursor-pointer">
+                        <input type="radio" name="payment_method" value="Maya" class="peer hidden">
+                        <div class="flex flex-col items-center gap-2 p-4 rounded-2xl border border-white/10 bg-[#0B0806] text-white/50 peer-checked:border-[#C09668] peer-checked:text-[#C09668] peer-checked:bg-[#C09668]/10 transition-all">
+                            <i class="fa-solid fa-wallet text-lg"></i>
+                            <span class="text-xs font-semibold">Maya</span>
+                        </div>
+                    </label>
+
+                </div>
+            </div>
+
+            <button type="submit" id="tkPlaceOrderBtn"
+                class="w-full bg-[#C09668] hover:bg-[#A88157] disabled:opacity-60 disabled:cursor-not-allowed text-[#0B0806] font-bold py-4 rounded-2xl transition-all active:scale-[0.98] mt-4 shadow-lg shadow-[#C09668]/20 flex items-center justify-center gap-2">
+                <i id="tkPlaceOrderIcon" class="fa-solid fa-lock text-sm opacity-70"></i>
+                <span id="tkPlaceOrderText">Confirm &amp; Place Order</span>
+            </button>
+
+            <p class="text-center text-white/20 text-[11px] mt-2">
+                Sa pag-click ng "Confirm & Place Order", kinukumpirma mo ang lahat ng detalye sa itaas.
+            </p>
+        </div>
+    </form>
+
+</div>
+
+<script>
+    function tkToggleAddress() {
+        const selected = document.querySelector('input[name="order_type"]:checked');
+        const type = selected ? selected.value : "Delivery";
+        const field = document.getElementById("addressField");
+        const input = document.getElementById("addressInput");
+
+        if (type === "Delivery") {
+            field.style.maxHeight = "900px";
+            field.style.overflow = "visible";
+            if (window.tkMap) setTimeout(() => window.tkMap.invalidateSize(), 50);
+            field.style.opacity = "1";
+            field.style.marginTop = "";
+            input.required = true;
+        } else {
+            field.style.maxHeight = "0px";
+            field.style.opacity = "0";
+            field.style.overflow = "hidden";
+            field.style.marginTop = "0px";
+            input.required = false;
+        }
+    }
+
+    tkToggleAddress();
+
+    // (added) loading state + prevents double-submitting an order
+    (function () {
+        const form = document.getElementById('tkCheckoutForm');
+        const btn = document.getElementById('tkPlaceOrderBtn');
+        const icon = document.getElementById('tkPlaceOrderIcon');
+        const text = document.getElementById('tkPlaceOrderText');
+
+        form.addEventListener('submit', function () {
+            btn.disabled = true;
+            text.textContent = 'Placing your order...';
+            icon.className = 'fa-solid fa-circle-notch fa-spin text-sm';
+        });
+    })();
+</script>
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+    (function () {
+        const SHOP = [{{ shop_lat }}, {{ shop_lng }}];
+        const latEl = document.getElementById('tkLat');
+        const lngEl = document.getElementById('tkLng');
+        const hint = document.getElementById('tkMapHint');
+        const addr = document.getElementById('addressInput');
+
+        const map = L.map('tkMap').setView(SHOP, 15);
+        window.tkMap = map;
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        L.marker(SHOP).addTo(map).bindPopup('Tara Kape');
+
+        let pin = null;
+
+        function setPin(lat, lng, reverse) {
+            if (!pin) {
+                pin = L.marker([lat, lng], { draggable: true }).addTo(map);
+                pin.on('dragend', function () {
+                    const p = pin.getLatLng();
+                    setPin(p.lat, p.lng, true);
+                });
+            } else {
+                pin.setLatLng([lat, lng]);
+            }
+            latEl.value = lat.toFixed(7);
+            lngEl.value = lng.toFixed(7);
+            hint.textContent = 'Location pinned. You can drag the pin to adjust it.';
+            hint.className = 'text-xs text-emerald-400 mt-2 ml-2';
+
+            if (reverse) {
+                fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng)
+                    .then(r => r.json())
+                    .then(d => { if (d && d.display_name && !addr.value.trim()) addr.value = d.display_name; })
+                    .catch(() => {});
+            }
+        }
+
+        map.on('click', e => setPin(e.latlng.lat, e.latlng.lng, true));
+
+        document.getElementById('tkLocateBtn').addEventListener('click', function () {
+            if (!navigator.geolocation) { hint.textContent = 'Location is not supported on this browser.'; return; }
+            hint.textContent = 'Finding you...';
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                map.setView([pos.coords.latitude, pos.coords.longitude], 17);
+                setPin(pos.coords.latitude, pos.coords.longitude, true);
+            }, function () {
+                hint.textContent = 'Could not get your location. Tap the map instead.';
+                hint.className = 'text-xs text-amber-400 mt-2 ml-2';
+            });
+        });
+
+        function search() {
+            const q = document.getElementById('tkMapSearch').value.trim();
+            if (!q) return;
+            fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q))
+                .then(r => r.json())
+                .then(d => {
+                    if (!d.length) { hint.textContent = 'No results. Try another search or tap the map.'; return; }
+                    const lat = parseFloat(d[0].lat), lng = parseFloat(d[0].lon);
+                    map.setView([lat, lng], 17);
+                    setPin(lat, lng, false);
+                    if (!addr.value.trim()) addr.value = d[0].display_name;
+                })
+                .catch(() => { hint.textContent = 'Search failed. Tap the map instead.'; });
+        }
+        document.getElementById('tkMapSearchBtn').addEventListener('click', search);
+        document.getElementById('tkMapSearch').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); search(); }
+        });
+
+        // block submit if delivery without a pin
+        document.getElementById('tkCheckoutForm').addEventListener('submit', function (e) {
+            const sel = document.querySelector('input[name="order_type"]:checked');
+            if (sel && sel.value === 'Delivery' && !latEl.value) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                hint.textContent = 'Please pin your delivery location on the map first.';
+                hint.className = 'text-xs text-red-400 mt-2 ml-2';
+                document.getElementById('tkMap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }, true);
+
+        setTimeout(() => map.invalidateSize(), 200);
+    })();
+</script>
+{% endblock %}

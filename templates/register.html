@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="min-h-[calc(100vh-5rem)] flex items-center justify-center py-12 px-4 relative overflow-hidden"
+     style="background-image: radial-gradient(rgba(255,255,255,0.15) 1px, transparent 1px); background-size: 24px 24px;">
+
+    <div class="bg-white text-[#2B1B17] w-full max-w-md rounded-[2.5rem] p-8 md:p-10 shadow-2xl z-10 flex flex-col items-center">
+
+        <div class="w-16 h-16 bg-[#FDF9F5] rounded-2xl flex items-center justify-center mb-6 border border-[#EFE5DA]">
+            <i class="fa-solid fa-mug-hot text-2xl text-[#C09668]"></i>
+        </div>
+
+        <h2 class="text-3xl font-bold tracking-tight text-center mb-2">Create Account</h2>
+        <p class="text-sm text-gray-400 text-center mb-8 font-light">Join Tara Kape and order your favorites in seconds.</p>
+
+        <form id="tkRegisterForm" action="{{ url_for('register') }}" method="POST" class="w-full space-y-5">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="space-y-2">
+                <label for="tkFullname" class="text-xs font-bold tracking-wider text-gray-500 uppercase">Full name</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400"><i class="fa-solid fa-id-card text-sm"></i></span>
+                    <input id="tkFullname" type="text" name="fullname" required placeholder="Juan Dela Cruz" autocomplete="name"
+                           class="w-full bg-[#FDF9F5] text-gray-800 placeholder-gray-400/70 border border-[#EFE5DA] rounded-xl py-3.5 pl-11 pr-4 text-sm focus:outline-none focus:border-[#C09668] focus:ring-2 focus:ring-[#C09668]/15 transition-all font-medium">
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label for="tkRegUsername" class="text-xs font-bold tracking-wider text-gray-500 uppercase">Username</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400"><i class="fa-solid fa-user text-sm"></i></span>
+                    <input id="tkRegUsername" type="text" name="username" required placeholder="Choose a username" autocomplete="username"
+                           class="w-full bg-[#FDF9F5] text-gray-800 placeholder-gray-400/70 border border-[#EFE5DA] rounded-xl py-3.5 pl-11 pr-4 text-sm focus:outline-none focus:border-[#C09668] focus:ring-2 focus:ring-[#C09668]/15 transition-all font-medium">
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label for="tkEmail" class="text-xs font-bold tracking-wider text-gray-500 uppercase">Email</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400"><i class="fa-solid fa-envelope text-sm"></i></span>
+                    <input id="tkEmail" type="email" name="email" required placeholder="you@example.com (for password reset)" autocomplete="email"
+                           class="w-full bg-[#FDF9F5] text-gray-800 placeholder-gray-400/70 border border-[#EFE5DA] rounded-xl py-3.5 pl-11 pr-4 text-sm focus:outline-none focus:border-[#C09668] focus:ring-2 focus:ring-[#C09668]/15 transition-all font-medium">
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label for="tkRegPassword" class="text-xs font-bold tracking-wider text-gray-500 uppercase">Password</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400"><i class="fa-solid fa-lock text-sm"></i></span>
+                    <input id="tkRegPassword" type="password" name="password" required placeholder="At least 6 characters" autocomplete="new-password"
+                           class="w-full bg-[#FDF9F5] text-gray-800 placeholder-gray-400/70 border border-[#EFE5DA] rounded-xl py-3.5 pl-11 pr-4 text-sm focus:outline-none focus:border-[#C09668] focus:ring-2 focus:ring-[#C09668]/15 transition-all font-medium">
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label for="tkConfirm" class="text-xs font-bold tracking-wider text-gray-500 uppercase">Confirm password</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400"><i class="fa-solid fa-lock text-sm"></i></span>
+                    <input id="tkConfirm" type="password" name="confirm_password" required placeholder="Repeat your password" autocomplete="new-password"
+                           class="w-full bg-[#FDF9F5] text-gray-800 placeholder-gray-400/70 border border-[#EFE5DA] rounded-xl py-3.5 pl-11 pr-4 text-sm focus:outline-none focus:border-[#C09668] focus:ring-2 focus:ring-[#C09668]/15 transition-all font-medium">
+                </div>
+            </div>
+
+            <p id="tkRegError" class="hidden text-xs text-red-500 font-semibold"></p>
+
+            <button type="submit" id="tkRegBtn"
+                    class="w-full bg-[#4A3525] hover:bg-[#38271A] disabled:opacity-60 disabled:cursor-not-allowed text-white text-base font-bold py-4 rounded-xl shadow-lg transition-all active:scale-[0.98] mt-2 flex items-center justify-center gap-2">
+                <span id="tkRegBtnText">Create Account</span>
+                <i class="fa-solid fa-arrow-right text-xs opacity-80"></i>
+            </button>
+        </form>
+
+        <p class="text-sm text-gray-500 text-center mt-8 font-medium">
+            Already have an account? <a href="{{ url_for('login') }}" class="text-[#C09668] hover:underline font-semibold">Log in</a>
+        </p>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const form = document.getElementById('tkRegisterForm');
+        const pw = document.getElementById('tkRegPassword');
+        const cf = document.getElementById('tkConfirm');
+        const err = document.getElementById('tkRegError');
+        const btn = document.getElementById('tkRegBtn');
+
+        form.addEventListener('submit', function (e) {
+            err.classList.add('hidden');
+            if (pw.value.length < 6) {
+                e.preventDefault();
+                err.textContent = 'Password must be at least 6 characters.';
+                err.classList.remove('hidden');
+                return;
+            }
+            if (pw.value !== cf.value) {
+                e.preventDefault();
+                err.textContent = 'Passwords do not match.';
+                err.classList.remove('hidden');
+                return;
+            }
+            btn.disabled = true;
+            document.getElementById('tkRegBtnText').textContent = 'Creating account...';
+        });
+    })();
+</script>
+{% endblock %}

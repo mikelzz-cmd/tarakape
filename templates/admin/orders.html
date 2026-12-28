@@ -1,0 +1,215 @@
+{% extends 'admin/layout.html' %}
+{% block admin_content %}
+
+<!-- HEADER -->
+<div class="mb-8">
+    <p class="text-xs uppercase tracking-[3px] text-[#C09668] font-bold mb-2">Order Management</p>
+    <div class="flex items-center justify-between gap-4 flex-wrap">
+        <h1 class="text-3xl font-bold text-white">Orders</h1>
+        <a href="{{ url_for('admin_export_orders') }}"
+           class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-white/10 text-white/70 hover:bg-white/5 hover:text-white transition">
+            <i class="fa-solid fa-file-csv mr-2"></i>Export CSV
+        </a>
+    </div>
+</div>
+
+<!-- STATUS TABS -->
+<div class="flex gap-2 mb-6 overflow-x-auto" id="tkStatusTabs">
+    {% for status_option in ['All', 'Pending', 'Preparing', 'Out for Delivery', 'Completed', 'Cancelled'] %}
+    <button type="button" data-status="{{ status_option }}"
+        class="tk-status-tab shrink-0 px-5 py-2.5 rounded-xl text-sm font-semibold border transition
+        {{ 'bg-[#C09668] text-[#0B0806] border-[#C09668]' if status_option == 'All' else 'bg-[#0B0806]/60 text-white/50 border-white/10' }}">
+        {{ status_option }}
+    </button>
+    {% endfor %}
+</div>
+
+<!-- SEARCH + DATE FILTER -->
+<div class="flex flex-col sm:flex-row gap-3 mb-6">
+
+    <div class="relative flex-1">
+        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-white/25 text-sm"></i>
+        <input type="text" id="tkOrderSearch" placeholder="Search customer name..."
+            class="w-full bg-[#0B0806]/60 border border-white/10 focus:border-[#C09668] outline-none rounded-2xl pl-11 pr-4 py-3.5 text-white text-sm transition">
+    </div>
+
+    <input type="date" id="tkDateFrom"
+        class="bg-[#0B0806]/60 border border-white/10 focus:border-[#C09668] outline-none rounded-2xl px-4 py-3.5 text-white text-sm transition [color-scheme:dark]">
+
+    <span class="hidden sm:flex items-center text-white/20 text-xs">to</span>
+
+    <input type="date" id="tkDateTo"
+        class="bg-[#0B0806]/60 border border-white/10 focus:border-[#C09668] outline-none rounded-2xl px-4 py-3.5 text-white text-sm transition [color-scheme:dark]">
+
+    <button type="button" id="tkClearDates"
+        class="px-4 py-3.5 rounded-2xl text-white/40 hover:text-white hover:bg-white/5 text-xs font-semibold transition border border-white/10">
+        Clear
+    </button>
+
+</div>
+
+<!-- ORDERS TABLE -->
+<div class="bg-[#0B0806]/60 backdrop-blur-xl border border-white/5 rounded-3xl overflow-hidden">
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="text-left text-white/30 text-[10px] uppercase tracking-widest border-b border-white/5">
+                    <th class="px-6 py-4 font-bold">Order</th>
+                    <th class="px-6 py-4 font-bold">Customer</th>
+                    <th class="px-6 py-4 font-bold">Item</th>
+                    <th class="px-6 py-4 font-bold">Total</th>
+                    <th class="px-6 py-4 font-bold">Date</th>
+                    <th class="px-6 py-4 font-bold">Status</th>
+                    <th class="px-6 py-4 font-bold text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+                {% for order in orders %}
+                <tr class="tk-order-row hover:bg-white/[0.02] transition"
+                    data-customer="{{ (order.customer_name or '')|lower }}"
+                    data-status="{{ order.status }}"
+                    data-date="{{ order.order_date.strftime('%Y-%m-%d') if order.order_date else '' }}">
+                    <td class="px-6 py-4 text-white/40 font-mono text-xs">#{{ order.id }}</td>
+                    <td class="px-6 py-4 text-white font-medium">{{ order.customer_name or '—' }}</td>
+                    <td class="px-6 py-4 text-white/60">{{ order.product_name }} <span class="text-white/30">×{{ order.quantity }}</span></td>
+                    <td class="px-6 py-4 text-white font-mono">₱{{ "%.2f"|format(order.total) }}</td>
+                    <td class="px-6 py-4 text-white/40 text-xs">
+                        {{ order.order_date.strftime('%b %d, %Y') if order.order_date else '—' }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {% set status_styles = {
+                            'Pending': 'bg-amber-400/10 text-amber-400',
+                            'Preparing': 'bg-blue-400/10 text-blue-400',
+                            'Out for Delivery': 'bg-violet-400/10 text-violet-400',
+                            'Completed': 'bg-emerald-400/10 text-emerald-400',
+                            'Cancelled': 'bg-red-400/10 text-red-400'
+                        } %}
+                        <span class="inline-block text-xs font-bold px-3 py-1.5 rounded-full {{ status_styles.get(order.status, 'bg-white/5 text-white/50') }}">
+                            {{ order.status }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center justify-end gap-1.5">
+                            {% if order.status == 'Pending' %}
+                            <a href="{{ url_for('admin_update_order_status', order_id=order.id, status='Preparing') }}"
+                               class="px-3 py-2 rounded-lg bg-blue-400/10 hover:bg-blue-400/20 text-blue-400 text-xs font-semibold transition">
+                                Prepare
+                            </a>
+                            {% elif order.status == 'Preparing' and order.order_type == 'Delivery' and order.delivery_lat is not none %}
+                            <a href="{{ url_for('admin_update_order_status', order_id=order.id, status='Out for Delivery') }}"
+                               class="px-3 py-2 rounded-lg bg-violet-400/10 hover:bg-violet-400/20 text-violet-400 text-xs font-semibold transition">
+                                <i class="fa-solid fa-motorcycle mr-1"></i>Send rider
+                            </a>
+                            {% elif order.status == 'Preparing' %}
+                            <a href="{{ url_for('admin_update_order_status', order_id=order.id, status='Completed') }}"
+                               class="px-3 py-2 rounded-lg bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-400 text-xs font-semibold transition">
+                                Complete
+                            </a>
+                            {% elif order.status == 'Out for Delivery' %}
+                            <a href="{{ url_for('track_order', order_id=order.id) }}"
+                               class="px-3 py-2 rounded-lg bg-violet-400/10 hover:bg-violet-400/20 text-violet-400 text-xs font-semibold transition">
+                                <i class="fa-solid fa-location-dot mr-1"></i>Track
+                            </a>
+                            <a href="{{ url_for('admin_update_order_status', order_id=order.id, status='Completed') }}"
+                               class="px-3 py-2 rounded-lg bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-400 text-xs font-semibold transition">
+                                Delivered
+                            </a>
+                            {% endif %}
+                            {% if order.status in ['Pending', 'Preparing'] %}
+                            <a href="{{ url_for('admin_update_order_status', order_id=order.id, status='Cancelled') }}"
+                               onclick="return confirm('Cancel this order?');"
+                               class="w-8 h-8 rounded-lg bg-white/5 hover:bg-red-500/20 hover:text-red-400 flex items-center justify-center text-white/40 transition">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if not orders %}
+    <div class="text-center py-16">
+        <i class="fa-solid fa-receipt text-3xl text-white/10 mb-4"></i>
+        <p class="text-white/30 text-sm">No orders yet.</p>
+    </div>
+    {% endif %}
+
+    <div id="tkOrdersEmpty" class="hidden text-center py-16">
+        <i class="fa-solid fa-magnifying-glass text-3xl text-white/10 mb-4"></i>
+        <p class="text-white/30 text-sm">No orders match your search or filters.</p>
+    </div>
+
+</div>
+
+<script>
+    (function () {
+        const searchInput = document.getElementById('tkOrderSearch');
+        const dateFrom = document.getElementById('tkDateFrom');
+        const dateTo = document.getElementById('tkDateTo');
+        const clearDatesBtn = document.getElementById('tkClearDates');
+        const statusTabs = document.querySelectorAll('.tk-status-tab');
+        const rows = document.querySelectorAll('.tk-order-row');
+        const emptyState = document.getElementById('tkOrdersEmpty');
+        let activeStatus = 'All';
+
+        function setActiveTab(activeBtn) {
+            statusTabs.forEach(function (btn) {
+                const isActive = btn === activeBtn;
+                btn.classList.toggle('bg-[#C09668]', isActive);
+                btn.classList.toggle('text-[#0B0806]', isActive);
+                btn.classList.toggle('border-[#C09668]', isActive);
+                btn.classList.toggle('bg-[#0B0806]/60', !isActive);
+                btn.classList.toggle('text-white/50', !isActive);
+                btn.classList.toggle('border-white/10', !isActive);
+            });
+        }
+
+        function applyFilters() {
+            const query = searchInput.value.trim().toLowerCase();
+            const from = dateFrom.value;
+            const to = dateTo.value;
+            let visibleCount = 0;
+
+            rows.forEach(function (row) {
+                const customer = row.dataset.customer;
+                const status = row.dataset.status;
+                const date = row.dataset.date;
+
+                const matchesSearch = customer.includes(query);
+                const matchesStatus = activeStatus === 'All' || status === activeStatus;
+                const matchesFrom = !from || (date && date >= from);
+                const matchesTo = !to || (date && date <= to);
+
+                const visible = matchesSearch && matchesStatus && matchesFrom && matchesTo;
+                row.style.display = visible ? '' : 'none';
+                if (visible) visibleCount++;
+            });
+
+            emptyState.classList.toggle('hidden', visibleCount !== 0 || rows.length === 0);
+        }
+
+        searchInput.addEventListener('input', applyFilters);
+        dateFrom.addEventListener('change', applyFilters);
+        dateTo.addEventListener('change', applyFilters);
+
+        clearDatesBtn.addEventListener('click', function () {
+            dateFrom.value = '';
+            dateTo.value = '';
+            applyFilters();
+        });
+
+        statusTabs.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                activeStatus = btn.dataset.status;
+                setActiveTab(btn);
+                applyFilters();
+            });
+        });
+    })();
+</script>
+
+{% endblock %}

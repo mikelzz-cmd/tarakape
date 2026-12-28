@@ -1,0 +1,66 @@
+{% extends 'admin/layout.html' %}
+{% block admin_content %}
+
+<div class="mb-8">
+    <p class="text-xs uppercase tracking-[3px] text-[#C09668] font-bold mb-2">Account Management</p>
+    <h1 class="text-3xl font-bold text-white">Users</h1>
+    <p class="text-white/50 text-sm mt-1">{{ users|length }} registered account{{ '' if users|length == 1 else 's' }}</p>
+</div>
+
+<div class="mb-5">
+    <input id="tkUserSearch" type="text" placeholder="Search name or username..."
+           class="w-full md:w-80 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#C09668]">
+</div>
+
+<div class="bg-[#0B0806]/60 border border-white/5 rounded-3xl overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="text-left text-[11px] uppercase tracking-widest text-white/40 border-b border-white/5">
+                    <th class="px-6 py-4">User</th>
+                    <th class="px-6 py-4">Username</th>
+                    <th class="px-6 py-4">Role</th>
+                    <th class="px-6 py-4 text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody id="tkUserRows">
+                {% for u in users %}
+                <tr class="border-b border-white/5 last:border-0 hover:bg-white/[0.02]" data-search="{{ (u.fullname ~ ' ' ~ u.username)|lower }}">
+                    <td class="px-6 py-4 text-white font-semibold">{{ u.fullname }}</td>
+                    <td class="px-6 py-4 text-white/60">@{{ u.username }}</td>
+                    <td class="px-6 py-4">
+                        {% if u.is_admin %}
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#C09668]/15 text-[#C09668]">Admin</span>
+                        {% else %}
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/5 text-white/60">Customer</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        {% if u.id == session.get('user_id') %}
+                        <span class="text-white/30 text-xs">You</span>
+                        {% else %}
+                        <form method="POST" action="{{ url_for('admin_toggle_admin', user_id=u.id) }}"
+                              onsubmit="return confirm('Change role for {{ u.username }}?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-white/10 text-white/70 hover:bg-white/5 hover:text-white transition">
+                                {{ 'Make Customer' if u.is_admin else 'Make Admin' }}
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.getElementById('tkUserSearch').addEventListener('input', function () {
+    const q = this.value.toLowerCase().trim();
+    document.querySelectorAll('#tkUserRows tr').forEach(function (r) {
+        r.style.display = r.dataset.search.includes(q) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}
