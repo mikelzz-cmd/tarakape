@@ -1,0 +1,77 @@
+question,intent
+ilang sugar ng latte,sugar
+gaano katamis ang mocha,sugar
+matamis ba ang americano,sugar
+how much sugar is in the latte,sugar
+sugar content ng cappuccino,sugar
+ilang grams ng asukal,sugar
+is it sweet,sugar
+ilang sugar nito,sugar
+ilang calories ng latte,calories
+how many calories in mocha,calories
+nakakataba ba ang frappuccino,calories
+calorie count ng americano,calories
+ilang kcal ito,calories
+mataas ba sa calories,calories
+calories nito,calories
+ilang calorie,calories
+magkano ang latte,price
+how much is the mocha,price
+presyo ng americano,price
+price ng cappuccino,price
+hm ang latte,price
+ilang pesos ito,price
+magkano ito,price
+how much,price
+ano ang laman ng mocha,ingredients
+what are the ingredients of latte,ingredients
+may gatas ba ang americano,ingredients
+anong sangkap ng cappuccino,ingredients
+ano ang halo nito,ingredients
+does it contain milk,ingredients
+ingredients nito,ingredients
+may chocolate ba,ingredients
+ano ang marerecommend mo,recommendation
+what should i order,recommendation
+ano masarap dito,recommendation
+suggest a coffee,recommendation
+bigyan mo ako ng hindi matamis,recommendation
+anong best na kape,recommendation
+recommend ka naman,recommendation
+ano bestseller niyo,recommendation
+ano ang menu nyo,menu
+show me the menu,menu
+anong mga kape meron,menu
+what drinks do you have,menu
+patingin ng listahan,menu
+ano ang available,menu
+menu please,menu
+ano mga binebenta nyo,menu
+nasaan na order ko,other
+sino ka,other
+anong araw at oras kayo bukas,hours
+anong oras kayo bukas,hours
+anong oras kayo nagsasara,hours
+bukas ba kayo ngayon,hours
+what time do you open,hours
+opening hours,hours
+oras at araw na bukas,hours
+saan ang location niyo,location
+nasaan ang shop niyo,location
+ano ang address niyo,location
+where are you located,location
+saan kayo banda,location
+anong bayad ang tinatanggap niyo,payment
+pwede ba gcash,payment
+cash lang ba,payment
+payment method,payment
+paano magbayad,payment
+hello,greeting
+hi,greeting
+kamusta,greeting
+good morning,greeting
+magandang hapon,greeting
+salamat,thanks
+thank you,thanks
+thanks po,thanks
+maraming salamat,thanks
